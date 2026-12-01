@@ -11,16 +11,16 @@ export default function EnrollmentRoutes(app, db) {
     }
     return currentUser._id;
   };
-  const enrollUserInCourse = (req, res) => {
+  const enrollUserInCourse = async (req, res) => {
     const userId = resolveUserId(req, res);
     if (!userId) return;
-    dao.enrollUserInCourse(userId, req.params.courseId);
+    await dao.enrollUserInCourse(userId, req.params.courseId);
     res.sendStatus(200);
   };
-  const unenrollUserFromCourse = (req, res) => {
+  const unenrollUserFromCourse = async (req, res) => {
     const userId = resolveUserId(req, res);
     if (!userId) return;
-    dao.unenrollUserFromCourse(userId, req.params.courseId);
+    await dao.unenrollUserFromCourse(userId, req.params.courseId);
     res.sendStatus(200);
   };
   app.post("/api/users/:userId/courses/:courseId", enrollUserInCourse);
