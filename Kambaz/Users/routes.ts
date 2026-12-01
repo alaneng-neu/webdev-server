@@ -1,6 +1,8 @@
 import UsersDao from "./dao";
+import EnrollmentsDao from "../Enrollments/dao";
 export default function UserRoutes(app) {
   const dao = UsersDao();
+  const enrollmentsDao = EnrollmentsDao();
   const canManageUsers = (user) => user?.role === "FACULTY" || user?.role === "ADMIN";
   const requireFaculty = (req, res) => {
     const currentUser = req.session["currentUser"];
@@ -79,6 +81,7 @@ export default function UserRoutes(app) {
   };
   const deleteUser = async (req, res) => {
     if (!requireFaculty(req, res)) return;
+    await enrollmentsDao.unenrollUserFromAllCourses(req.params.userId);
     await dao.deleteUser(req.params.userId);
     res.sendStatus(200);
   };
