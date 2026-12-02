@@ -57,6 +57,22 @@ export default function QuizAttemptRoutes(app) {
     });
   };
 
+  // Lets a student find out the code is wrong before answering, not at submit
+  const checkAccessCode = async (req, res) => {
+    if (!requireUser(req, res)) return;
+    const quiz = await quizzesDao.findQuizById(req.params.quizId);
+    if (!quiz || !quiz.published) {
+      res.status(404).json({ message: "Quiz not found" });
+      return;
+    }
+    if (quiz.accessCode && req.body.accessCode !== quiz.accessCode) {
+      res.status(403).json({ message: "Incorrect access code" });
+      return;
+    }
+    res.sendStatus(200);
+  };
+
   app.get("/api/quizzes/:quizId/attempts/latest", findLatestAttempt);
+  app.post("/api/quizzes/:quizId/access", checkAccessCode);
   app.post("/api/quizzes/:quizId/attempts", submitAttempt);
 }
