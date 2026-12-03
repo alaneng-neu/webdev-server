@@ -3,19 +3,6 @@ import EnrollmentsDao from "../Enrollments/dao";
 export default function UserRoutes(app) {
   const dao = UsersDao();
   const enrollmentsDao = EnrollmentsDao();
-  const canManageUsers = (user) => user?.role === "FACULTY" || user?.role === "ADMIN";
-  const requireFaculty = (req, res) => {
-    const currentUser = req.session["currentUser"];
-    if (!currentUser) {
-      res.sendStatus(401);
-      return false;
-    }
-    if (!canManageUsers(currentUser)) {
-      res.sendStatus(403);
-      return false;
-    }
-    return true;
-  };
   const signup = async (req, res) => {
     const user = await dao.findUserByUsername(req.body.username);
     if (user) {
@@ -72,7 +59,6 @@ export default function UserRoutes(app) {
     res.json(user);
   };
   const createUser = async (req, res) => {
-    if (!requireFaculty(req, res)) return;
     if (await dao.findUserByUsername(req.body.username)) {
       res.status(400).json({ message: "Username already in use" });
       return;
@@ -80,7 +66,6 @@ export default function UserRoutes(app) {
     res.json(await dao.createUser(req.body));
   };
   const deleteUser = async (req, res) => {
-    if (!requireFaculty(req, res)) return;
     await enrollmentsDao.unenrollUserFromAllCourses(req.params.userId);
     await dao.deleteUser(req.params.userId);
     res.sendStatus(200);
@@ -88,10 +73,9 @@ export default function UserRoutes(app) {
   const updateUser = async (req, res) => {
     const userId = req.params.userId;
     const userUpdates = req.body;
-    const currentUser = req.session["currentUser"];
-    if (currentUser?._id !== userId && !requireFaculty(req, res)) return;
     await dao.updateUser(userId, userUpdates);
     const updatedUser = await dao.findUserById(userId);
+    const currentUser = req.session["currentUser"];
     if (currentUser && currentUser._id === userId) {
       req.session["currentUser"] = updatedUser;
     }

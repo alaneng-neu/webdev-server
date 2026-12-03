@@ -9,6 +9,9 @@ export default function Lab6(app) {
       mongo: readyState === mongoose.ConnectionStates.connected,
       database: name,
       state: mongoose.ConnectionStates[readyState],
+      ...(!process.env.DATABASE_CONNECTION_STRING && {
+        note: "DATABASE_CONNECTION_STRING not set; using local MongoDB",
+      }),
     });
   });
   app.get("/lab6/todos", async (req, res) => {
